@@ -64,7 +64,7 @@ Inference draws a source `x_0 = mu + sigma * eps` per anchor and integrates it.
 ## Installation
 
 ```bash
-git clone <REPO_URL>
+git clone https://github.com/Prot10/boldflow.git
 cd boldflow
 
 # uv (recommended)
