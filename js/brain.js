@@ -1,4 +1,4 @@
-// The cortex, drawn live: dark matter, cold rim, activity in the colours of an fMRI map.
+// The cortex, drawn live: dark matter, a rim in the signal green, activity in the warm ramp.
 let data;const load=()=>data??=fetch('data/brain.bin').then(r=>r.arrayBuffer()).then(b=>{const[n,m]=new Uint32Array(b,0,2);let o=8;const pos=new Int16Array(b,o,n*3);o+=n*6;o+=(4-o%4)%4;const nor=new Uint8Array(b,o,n*4);o+=n*4;const net=new Uint8Array(b,o,n*8);o+=n*8;const par=new Uint8Array(b,o,n*8);o+=n*8;return{n,m,pos,nor,net,par,idx:new Uint32Array(b,o,m*3)}});
 const VS=`#version 300 es
 precision highp float;precision highp int;
@@ -12,13 +12,13 @@ void main(){vec3 P=p*32767./20000.;Q=P;N=R*nr.xyz;ao=nr.w;a=na.x*net[0]+na.y*net
  float pa=ac(pl.x)*lv.x+ac(pl.y)*lv.y+ac(pl.z)*lv.z;bd=mix(1.,nb.z*lv.x+nb.w*lv.y+pb.x*lv.z,parA);a=mix(a,pa,parA);gl_Position=M*vec4(P,1.);}`;
 const FS=`#version 300 es
 precision highp float;in vec3 N,Q;in float ao,a,bd;uniform float fade,base,rimA;out vec4 o;
-vec3 hot(float t){t=clamp(t,0.,1.);vec3 c=mix(vec3(.02,.006,.004),vec3(.40,.085,.02),smoothstep(0.,.3,t));c=mix(c,vec3(.93,.33,.09),smoothstep(.22,.58,t));c=mix(c,vec3(1.,.69,.36),smoothstep(.55,.8,t));return mix(c,vec3(1.,.95,.84),smoothstep(.78,1.,t));}
+vec3 hot(float t){t=clamp(t,0.,1.);vec3 c=mix(vec3(.022,.011,.008),vec3(.36,.16,.09),smoothstep(0.,.3,t));c=mix(c,vec3(.91,.584,.416),smoothstep(.22,.58,t));c=mix(c,vec3(.96,.80,.69),smoothstep(.55,.8,t));return mix(c,vec3(.98,.94,.90),smoothstep(.78,1.,t));}
 uniform float sl,bodyA;
 float ln(float v,float th){float w=max(fwidth(v),1e-5);float d=abs(fract(v)-.5);return (1.-smoothstep(th*w*.5,th*w*.5+w,d))*smoothstep(.75,.28,w)+smoothstep(.28,.75,w)*.32;}
 void main(){vec3 n=normalize(N);float A=pow(clamp(ao*1.05,0.,1.),1.5);float k=max(dot(n,normalize(vec3(-.5,.7,.6))),0.),f=max(n.z,0.),rim=pow(1.-f,2.2);
  float e=clamp(a,0.,1.15),lit=(k*.75+f*.22+.10)*mix(.25,1.,A);float L=ln(Q.y*sl,1.15);
- vec3 cold=vec3(.60,.68,.86)*(lit*.95+rim*.42)*base;vec3 warm=hot(.22+.80*e)*(.55+.75*lit);float m=smoothstep(.05,.42,e);
- vec3 c=mix(cold,warm*1.25,m)*L;c+=mix(vec3(.035,.04,.055)*lit*1.5*base,hot(e*.72)*(.10+.34*lit)*A,m)*bodyA;c+=vec3(.5,.62,.95)*rim*.10*rimA;
+ vec3 cold=vec3(.60,.70,.72)*(lit*.95+rim*.42)*base;vec3 warm=hot(.22+.80*e)*(.55+.75*lit);float m=smoothstep(.05,.42,e);
+ vec3 c=mix(cold,warm*1.25,m)*L;c+=mix(vec3(.035,.045,.05)*lit*1.5*base,hot(e*.72)*(.10+.34*lit)*A,m)*bodyA;c+=vec3(.24,.91,.63)*rim*.10*rimA;
  c*=mix(.10,1.,smoothstep(.02,.14,bd));o=vec4(c*fade,fade);}`;
 export const mat=(W,H,v)=>{ // v: ry rx s cx cy (pixels of a unit, centre in pixels)
  const{ry,rx,s,cx,cy}=v,a=Math.cos(ry),b=Math.sin(ry),c=Math.cos(rx),d=Math.sin(rx),D=5.2;

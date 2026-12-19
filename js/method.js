@@ -1,7 +1,7 @@
 // The whole method as one drawing, with a camera that walks along it.
-import{$,View,whileSeen,progress,stepper,rng,gauss,mean,norm,corr,C,TAU,sm,mix,cl,rgba,hot,text,still,FONT}from'./core.js';
+import{$,View,whileSeen,progress,stepper,rng,gauss,mean,norm,corr,C,TAU,sm,mix,cl,rgba,hot,text,still,FONT,DISPLAY}from'./core.js';
 const el=$('.method'),V=new View($('canvas',el)),pos=progress(el,6),step=stepper(el),r=rng(4242),g=gauss(r);
-const eegRamp=(v,a=1)=>{v=cl(v);return`rgba(${Math.round(mix(14,205,v))},${Math.round(mix(18,222,v))},${Math.round(mix(32,255,v))},${a})`};
+const eegRamp=(v,a=1)=>{v=cl(v);return`rgba(${Math.round(mix(11,62,v))},${Math.round(mix(19,232,v))},${Math.round(mix(17,160,v))},${a})`};
 // ---- station 1: 26 traces, patches, spectra
 const N=26,L=900,EE=Array.from({length:N},(_,k)=>{let b=0,c=0;const p=r()*TAU;return Array.from({length:L},(_,i)=>{b=b*.8+g()*.2;c=c*.97+g()*.03;const en=Math.max(0,Math.sin(i*.013+k*.16+p*.2));return b*.75+c*1.1+en*.75*Math.sin(i*.33+k*.5)})});
 const SC=[[26,5],[14,9],[7,16],[4,28]].map(([nx,ny])=>Array.from({length:nx},(_,i)=>Array.from({length:ny},(_,j)=>{const t=i/nx,f=j/ny;return cl(.9*Math.exp(-f*3.4)*(.55+.45*Math.sin(t*9+f*3))+.75*Math.exp(-(((f-.34)/.09)**2))*Math.max(0,Math.sin(t*12+1))**2+.14*r())})));
@@ -54,9 +54,9 @@ whileSeen(el,t=>{if(!V.fit())return;const{W,H,x}=V,nar=W<=1100&&H>=W,low=H<560,p
   Z.forEach((z,i)=>{const q=at(z,tau),o=[mm[0]+(q[0]-mm[0])*mix(K,1,tau)+M[0]*(1-tau),mm[1]+(q[1]-mm[1])*mix(K,1,tau)+M[1]*(1-tau)],al=(i<520*in1?1:0)*(1-TR);if(al<=0)return;if(tau>.02&&tau<.995&&i<300){x.strokeStyle=hot(.35+.6*tau,.5);x.lineWidth=ln(1.1);x.beginPath();for(let s=0;s<=6;s++){const w=at(z,Math.max(0,tau-.16*(1-s/6)));x.lineTo(X(PX(w)),YY(PY(w)))}x.stroke()}x.globalAlpha=al*.9;x.fillStyle=tau<.02?C.eeg:mixc(C.eeg,hotHex(.5+.5*((i*37%100)/100)),sm(tau,0,.55));x.beginPath();x.arc(X(PX(o)),YY(PY(o)),Math.max(.9,(nar?3:2.7)*S),0,7);x.fill()});x.globalAlpha=1;
   // training: straight paths from guesses to measured signals
   if(TR>.01)PAIR.forEach(q=>{const s=((t*.22+q.o)%1),e=sm(s,0,.85),z=[mix(q.z[0],q.y[0],e),mix(q.z[1],q.y[1],e)],fd=TR*(1-sm(s,.92,1))*sm(s,0,.06);path([[PX(q.z),PY(q.z)],[PX(q.y),PY(q.y)]],C.ink,1,.17*TR);x.globalAlpha=TR;x.strokeStyle=C.eeg;x.lineWidth=ln(1.4);x.beginPath();x.arc(X(PX(q.z)),YY(PY(q.z)),Math.max(1.5,4*S),0,7);x.stroke();x.fillStyle=C.r1;x.beginPath();x.arc(X(PX(q.y)),YY(PY(q.y)),Math.max(1.5,4.4*S),0,7);x.fill();x.globalAlpha=fd;x.fillStyle=C.ink;x.beginPath();x.arc(X(PX(z)),YY(PY(z)),Math.max(1.5,3.6*S),0,7);x.fill();x.globalAlpha=1});
-  x.save();x.lineJoin='round';x.lineWidth=5;x.strokeStyle=C.bg;x.globalAlpha=lf*near;x.font=`560 ${fs}px Mona,system-ui,sans-serif`;x.textAlign='right';x.strokeText('Region 1',X(1580),YY(nar?30:26));x.textAlign='left';x.strokeText('Region 2',X(1312),YY(-250));x.restore();lab('Region 1',1580,nar?30:26,{c:C.r1,w:560,an:'right'});lab('Region 2',1312,-250,{c:C.r2,w:560});
+  x.save();x.lineJoin='round';x.lineWidth=5;x.strokeStyle=C.bg;x.globalAlpha=lf*near;x.font=`560 ${fs}px ${FONT}`;x.textAlign='right';x.strokeText('Region 1',X(1580),YY(nar?30:26));x.textAlign='left';x.strokeText('Region 2',X(1312),YY(-250));x.restore();lab('Region 1',1580,nar?30:26,{c:C.r1,w:560,an:'right'});lab('Region 2',1312,-250,{c:C.r2,w:560});
   const rx=nar?1020:1640,dim=in1*(1-sm(TR,0,.4))*(1-sm(p,3.62,3.8)*(p>3.5?1:0)),tl=sm(TR,.6,1);if(TR>.6){lab('starting point',rx,nar?-330:-248,{c:C.eeg,w:560,al:tl});lab('measured values',rx,(nar?-330:-248)+fs*1.35/S,{c:C.r1,w:560,al:tl})}
-  const cr=CR[Math.round(tau*50)],big=nar?30:58;lab(nar?'correlation across points':'correlation',nar?rx+big*2.35/S:rx,nar?-314:28,{al:dim});if(!nar)lab('across points',rx,28+(fs+4)/S,{al:dim});text(x,(cr<-.005?'\u2212':'')+Math.abs(cr).toFixed(2),X(rx),YY(nar?-304:-22),{c:tau<.02?C.eeg:hotHex(.45+.5*cr),sz:big,w:430,al:dim*lf*near});if(tau>0||p>1.9)lab('step '+Math.round(tau*50)+' of 50',nar?1580:rx,nar?262:28+2*(fs+4)/S,{al:dim*sm(p,1.9,2.02),an:nar?'right':'left'});
+  const cr=CR[Math.round(tau*50)],big=nar?30:58;lab(nar?'correlation across points':'correlation',nar?rx+big*2.35/S:rx,nar?-314:28,{al:dim});if(!nar)lab('across points',rx,28+(fs+4)/S,{al:dim});text(x,(cr<-.005?'\u2212':'')+Math.abs(cr).toFixed(2),X(rx),YY(nar?-304:-22),{c:tau<.02?C.eeg:hotHex(.45+.5*cr),sz:big,w:400,f:DISPLAY,al:dim*lf*near});if(tau>0||p>1.9)lab('step '+Math.round(tau*50)+' of 50',nar?1580:rx,nar?262:28+2*(fs+4)/S,{al:dim*sm(p,1.9,2.02),an:nar?'right':'left'});
   if(p<2&&set<.5)lab(['EEG window 1','EEG window 2','EEG window 3'][(ci+(cf>.5?1:0))%3],1020,-240,{c:C.eeg,w:560,al:in1*(1-set*2)*(nar?0:1)});
   wire([[1600,0],[1660,0],[1760-e1,0],[1830-e1*.85,0]],C.r1,.1,io)}
  // blocks of four volumes slide, overlap and are averaged
@@ -72,7 +72,7 @@ whileSeen(el,t=>{if(!V.fit())return;const{W,H,x}=V,nar=W<=1100&&H>=W,low=H<560,p
   const k=Math.min(1,...LB.flatMap(l=>l.parts.map(p=>l.room/x.measureText(p).width)));x.restore();
   LB.forEach(l=>l.parts.forEach((p,j)=>text(x,p,l.x0,l.y+(nar?j:j+1-l.parts.length)*(fs+6)*k,{c:C.ink,sz:(fs+1)*k,w:520,al:ov})))}
  // neighbours fade at the sides
- if(ov<.99&&!nar)for(const s of[0,1]){const w=W*.13,q=x.createLinearGradient(s?W:0,0,s?W-w:w,0);q.addColorStop(0,`rgba(6,6,7,${1-ov})`);q.addColorStop(.35,`rgba(6,6,7,${.9*(1-ov)})`);q.addColorStop(1,'rgba(6,6,7,0)');x.fillStyle=q;x.fillRect(s?W-w:0,0,w,H)}
+ if(ov<.99&&!nar)for(const s of[0,1]){const w=W*.13,q=x.createLinearGradient(s?W:0,0,s?W-w:w,0);q.addColorStop(0,`rgba(11,13,16,${1-ov})`);q.addColorStop(.35,`rgba(11,13,16,${.9*(1-ov)})`);q.addColorStop(1,'rgba(11,13,16,0)');x.fillStyle=q;x.fillRect(s?W-w:0,0,w,H)}
 },5);
 function mixc(a,b,t){const p=parseInt(a.slice(1),16),q=parseInt(b.slice(1),16);return`rgb(${[16,8,0].map(s=>Math.round(mix(p>>s&255,q>>s&255,t))).join()})`}
 function hotHex(v){const m=hot(v).match(/\d+/g);return'#'+m.slice(0,3).map(n=>(+n).toString(16).padStart(2,'0')).join('')}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#060607">
+<meta name="theme-color" content="#0b0d10">
 <title>BOLDFlow: predicting fMRI brain networks from EEG</title>
 <meta name="description" content="BOLDFlow samples fMRI activity from scalp EEG with conditional flow matching, and keeps the links between brain regions. ICLR 2027.">
 <meta property="og:title" content="BOLDFlow: predicting fMRI brain networks from EEG">
@@ -13,8 +13,9 @@
 <meta property="og:image" content="https://prot10.github.io/boldflow/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://prot10.github.io/boldflow/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23060607'/%3E%3Cpath d='M4 18c4-12 8 8 12-2s8 6 12-4' fill='none' stroke='%23ff9350' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="preload" href="fonts/mona.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0d10'/%3E%3Cpath d='M4 18c4-12 8 8 12-2s8 6 12-4' fill='none' stroke='%233ee8a0' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/katex.min.css">
 <link rel="stylesheet" href="css/site.css">
 </head>
@@ -36,7 +37,7 @@
 <section id="task" class="tall task" style="--n:2.7" aria-label="The task"><div class="stage"><p class="note">Illustrative signals and links.</p>
   <canvas class="back" aria-hidden="true"></canvas><canvas class="brain" aria-hidden="true"></canvas><canvas class="front" role="img" aria-label="Two regions of a cortex light up together and a link forms between them; then links join every pair. The scanner leaves and electrodes take its place."></canvas>
   <div class="text">
-    <div class="st"><h2>Brain regions work in networks.</h2><p>When two regions rise and fall together in fMRI, they are functionally connected.</p><p class="eq" data-tex="F_{ij}=\mathrm{corr}(\textcolor{#ff9350}{\mathbf y_i},\,\textcolor{#ffdfae}{\mathbf y_j})"></p></div>
+    <div class="st"><h2>Brain regions work in networks.</h2><p>When two regions rise and fall together in fMRI, they are functionally connected.</p><p class="eq" data-tex="F_{ij}=\mathrm{corr}(\textcolor{#e8956a}{\mathbf y_i},\,\textcolor{#f5d6bd}{\mathbf y_j})"></p></div>
     <div class="st"><h2>Compare every pair and you have the network.</h2><p>It changes with the person, with sleep and with disease. Measuring it takes an fMRI scanner.</p></div>
     <div class="st"><h2>EEG only needs electrodes on the scalp.</h2><p>It is cheap, portable and fast. Can it give us the same network?</p></div>
   </div>
@@ -47,8 +48,8 @@
   <div class="text">
     <div class="st"><div><h2>One EEG fits many fMRI scans.</h2><p>EEG does not fully determine fMRI. Each 32‑second window of EEG, <span data-tex="\mathbf x,"></span> allows a whole range of fMRI values <span data-tex="\mathbf y"></span>. In every possible scan, linked regions move together.</p></div><div><p class="eq" data-tex="\mathbf y\sim p(\mathbf y\mid\mathbf x)"></p></div></div>
     <div class="st"><div><h2>The best single guess is their average.</h2><p>A standard model gives one answer, and training penalises its squared distance from the truth. The smallest error is in the middle.</p></div><div><p class="eq" data-tex="f^\star=\arg\min_f\,\mathbb E\,\lVert\mathbf y-f(\mathbf x)\rVert^2=\mathbb E[\mathbf y\mid\mathbf x]"></p><label>Move the guess<input id="guess" type="range" min="-2" max="2" step="0.01"></label></div></div>
-    <div class="st"><div><h2>The average loses part of the links.</h2><p>A link means two regions vary together. That shared variation has two parts, and the average keeps only one.</p></div><div><p class="eq" data-tex="\mathrm{Cov}(\mathbf y)=\textcolor{#ff9350}{\underbrace{\mathbb E[\mathrm{Cov}(\mathbf y\mid\mathbf x)]}_{\text{lost}}}+\textcolor{#bcd3ff}{\underbrace{\mathrm{Cov}(\mathbb E[\mathbf y\mid\mathbf x])}_{\text{kept}}}"></p><p class="read"><b class="w">Lost</b> how regions vary together when the EEG window is the same.<br><b class="c">Kept</b> how their average changes from one window to the next.</p><label><span class="mval"></span><input class="many" type="range" min="0" max="7" step="1" aria-label="Trajectories averaged"></label></div></div>
-    <div class="st"><div><h2>BOLDFlow draws one trajectory instead.</h2><p>It learns the whole range, then draws one complete predicted scan: a trajectory. Averaging <span data-tex="M"></span> trajectories divides the first part by <span data-tex="M"></span>. With one, it is not averaged away.</p></div><div><p class="eq" data-tex="\mathrm{Cov}(\bar{\mathbf y}_M)=\textcolor{#ff9350}{\tfrac1M\,\mathbb E[\mathrm{Cov}(\hat{\mathbf y}\mid\mathbf x)]}+\textcolor{#bcd3ff}{\mathrm{Cov}(\mathbb E[\hat{\mathbf y}\mid\mathbf x])}"></p><label><span class="mval"></span>, <span class="frac"></span> of the first part<input class="many" type="range" min="0" max="7" step="1" aria-label="Trajectories averaged"></label></div></div>
+    <div class="st"><div><h2>The average loses part of the links.</h2><p>A link means two regions vary together. That shared variation has two parts, and the average keeps only one.</p></div><div><p class="eq" data-tex="\mathrm{Cov}(\mathbf y)=\textcolor{#e8956a}{\underbrace{\mathbb E[\mathrm{Cov}(\mathbf y\mid\mathbf x)]}_{\text{lost}}}+\textcolor{#3ee8a0}{\underbrace{\mathrm{Cov}(\mathbb E[\mathbf y\mid\mathbf x])}_{\text{kept}}}"></p><p class="read"><b class="w">Lost</b> how regions vary together when the EEG window is the same.<br><b class="c">Kept</b> how their average changes from one window to the next.</p><label><span class="mval"></span><input class="many" type="range" min="0" max="7" step="1" aria-label="Trajectories averaged"></label></div></div>
+    <div class="st"><div><h2>BOLDFlow draws one trajectory instead.</h2><p>It learns the whole range, then draws one complete predicted scan: a trajectory. Averaging <span data-tex="M"></span> trajectories divides the first part by <span data-tex="M"></span>. With one, it is not averaged away.</p></div><div><p class="eq" data-tex="\mathrm{Cov}(\bar{\mathbf y}_M)=\textcolor{#e8956a}{\tfrac1M\,\mathbb E[\mathrm{Cov}(\hat{\mathbf y}\mid\mathbf x)]}+\textcolor{#3ee8a0}{\mathrm{Cov}(\mathbb E[\hat{\mathbf y}\mid\mathbf x])}"></p><label><span class="mval"></span>, <span class="frac"></span> of the first part<input class="many" type="range" min="0" max="7" step="1" aria-label="Trajectories averaged"></label></div></div>
   </div>
   <p class="note">Simulated two-region example, chosen to make the effect visible. The measured effect comes after the method.</p>
 </div></section>

@@ -1,6 +1,6 @@
 // Why averaging loses the network. Two simulated regions that share a signal the EEG does not determine.
 // One time axis: the EEG on top, the fMRI scans it allows below, one per row, both regions in the same row.
-import{$,$$,View,whileSeen,progress,stepper,rng,mean,norm,corr,C,TAU,sm,mix,cl,rgba,text,still}from'./core.js';
+import{$,$$,View,whileSeen,progress,stepper,rng,mean,norm,corr,C,TAU,sm,mix,cl,rgba,text,still,DISPLAY}from'./core.js';
 const el=$('.why'),V=new View($('canvas',el)),tx=$('.text',el),gR=$('#guess'),pos=progress(el,4);
 const N=121,K=200,MS=[1,2,5,10,25,50,100,200],r=rng(20261217);
 const wave=()=>{const c=Array.from({length:7},(_,i)=>[1.1+i*.95+r()*.7,r()*TAU,.6+r()*.6]);return norm(Array.from({length:N},(_,i)=>c.reduce((s,[f,p,a])=>s+a*Math.sin(TAU*f*i/(N-1)+p),0)))};
@@ -37,7 +37,7 @@ const poke=whileSeen(el,t=>{if(!V.fit())return;const{W,H,x}=V,p=pos(),up=H>=W,P=
   for(const v of VA){const a=Math.min(gx(v),gx(g)),s=Math.abs(gx(v)-gx(g)),q=Math.min(s,ay-ct);x.globalAlpha=chart*.09;x.fillStyle=C.r1;x.fillRect(a,ay-q,s,q);x.globalAlpha=chart*.32;x.strokeStyle=C.r1;x.lineWidth=1;x.strokeRect(a,ay-q,s,q)}x.globalAlpha=1;
   x.globalAlpha=chart;x.strokeStyle=C.ink;x.lineWidth=2.6;x.beginPath();for(let i=0;i<=80;i++){const q=VM-2.45+i*4.9/80;x.lineTo(gx(q),ey(q))}x.stroke();x.globalAlpha=1;
   x.globalAlpha=chart*.8;x.strokeStyle=C.ink;x.lineWidth=1.4;x.beginPath();x.moveTo(gx(g),ay);x.lineTo(gx(g),ey(g));x.stroke();x.globalAlpha=1;dot(gx(g),ey(g),8,C.ink,chart);
-  const bg=up?Math.min(44,W*.1):Math.min(96,W*.055),ex=up?P+cw:P+cw-cw*.16,ya=up?ct+bg:(ct+ay)/2+bg*.2;text(x,err(g).toFixed(2),ex,ya,{c:C.ink,sz:bg,w:430,an:up?'right':'center',al:chart});text(x,'squared error',ex,ya+fs*1.6,{sz:fs,an:up?'right':'center',al:chart});
+  const bg=up?Math.min(44,W*.1):Math.min(96,W*.055),ex=up?P+cw:P+cw-cw*.16,ya=up?ct+bg:(ct+ay)/2+bg*.2;text(x,err(g).toFixed(2),ex,ya,{c:C.ink,sz:bg,w:400,f:DISPLAY,an:up?'right':'center',al:chart});text(x,'squared error',ex,ya+fs*1.6,{sz:fs,an:up?'right':'center',al:chart});
   const mid=Math.abs(g-VM)<.06;text(x,mid?'guess = average':'guess',gx(g),ay+fs*1.7,{c:C.ink,sz:fs,w:600,an:'center',al:chart});if(!up)text(x,'value of Region 1',P,ay+fs*1.7,{c:C.r1,sz:fs,w:560,al:chart})}
  const da=win*cl(edge);if(p<1.9)for(let k=0;k<n;k++){const v=mix(val(D[k][0],tn),VA[k],fly),ya=cy(k)-v*am,v2=val(D[k][1],tn);dot(mix(xc,gx(VA[k]),fly),mix(ya,ay,fly),mix(4,6.5,fly),C.r1,da);dot(xc,cy(k)-v2*am,4,C.r2,da*rowsA)}
  // --- 3 and 4: both regions on one axis, for one scan or for the average of many
@@ -50,7 +50,7 @@ const poke=whileSeen(el,t=>{if(!V.fit())return;const{W,H,x}=V,p=pos(),up=H>=W,P=
   const big=up?Math.min(64,W*.13):Math.min(96,W*.055),s=up?Math.min(cw*.46,bot-t0-ph-fs*.8):low?Math.min(cw*.17,bot-t0+fs):Math.min(cw*.32,bot-t0-big*1.35-fs),ox=up?P+s/2:low?P+cw-s/2:P+cw-cw*.16,oy=up?bot-s/2:low?bot-s/2:t0+s/2-fs*.6,k=s/6;
   rule(ox-s/2,oy,ox+s/2,oy,pair*.22);rule(ox,oy-s/2,ox,oy+s/2,pair*.22);const ma=mean(a),mb=mean(b),va=mean(a.map(v=>(v-ma)**2)),vb=mean(b.map(v=>(v-mb)**2)),co=mean(a.map((v,i)=>(v-ma)*(b[i]-mb))),th=.5*Math.atan2(2*co,va-vb),ro=Math.hypot((va-vb)/2,co),l1=(va+vb)/2+ro,l2=Math.max(0,(va+vb)/2-ro);
   x.globalAlpha=pair*.16;x.fillStyle=C.r1;x.beginPath();x.ellipse(ox+ma*k,oy-mb*k,2*Math.sqrt(l1)*k,2*Math.sqrt(l2)*k,-th,0,TAU);x.fill();x.globalAlpha=1;for(let i=0;i<N;i++)dot(ox+a[i]*k,oy-b[i]*k,up||low?2:2.8,C.r1,pair*.85);
-  const side=up||low,nx=up?P+cw:low?ox-s/2-fs*1.4:ox,an=side?'right':'center';text(x,q.toFixed(2),nx,side?oy+big*.2:bot-fs*1.5,{c:C.ink,sz:big,w:430,an,al:pair});text(x,low?'link':up?'link (correlation)':'link between them (correlation)',nx,side?oy+big*.2+fs*1.6:bot-fs*.1,{sz:fs,an,al:pair});
+  const side=up||low,nx=up?P+cw:low?ox-s/2-fs*1.4:ox,an=side?'right':'center';text(x,q.toFixed(2),nx,side?oy+big*.2:bot-fs*1.5,{c:C.ink,sz:big,w:400,f:DISPLAY,an,al:pair});text(x,low?'link':up?'link (correlation)':'link between them (correlation)',nx,side?oy+big*.2+fs*1.6:bot-fs*.1,{sz:fs,an,al:pair});
   const mi=MS.reduce((c,v,i)=>Math.abs(Math.log(v)-lm)<Math.abs(Math.log(MS[c])-lm)?i:c,0);$$('.many',el).forEach(e=>{if(mU==null)e.value=mi});$$('.mval',el).forEach((e,i)=>{const w=i?'trajector':'scan';e.textContent=one?'1 '+w+(i?'y':''):Math.round(M)+' '+w+(i?'ies':'s')+' averaged'});$$('.frac',el).forEach(e=>e.textContent=+(100/M).toFixed(1)+'%')}
  if(gU==null)gR.value=g-VM;
 },3);
