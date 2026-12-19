@@ -45,22 +45,22 @@
 <section id="why" class="tall why" style="--n:4.1" aria-label="Why averaging loses the network"><div class="stage">
   <canvas role="img" aria-label="One EEG on top, and below it several fMRI scans it allows, one per row. In every row the two simulated regions move together; in their average they do not."></canvas>
   <div class="text">
-    <div class="st"><div><h2>One EEG fits many fMRI signals.</h2><p>EEG does not fully determine fMRI. Each 32‑second window of EEG, <span data-tex="\mathbf x,"></span> allows a whole range of fMRI values <span data-tex="\mathbf y"></span>. In every possible scan, linked regions move together.</p></div><div><p class="eq" data-tex="\mathbf y\sim p(\mathbf y\mid\mathbf x)"></p></div></div>
+    <div class="st"><div><h2>One EEG fits many fMRI scans.</h2><p>EEG does not fully determine fMRI. Each 32‑second window of EEG, <span data-tex="\mathbf x,"></span> allows a whole range of fMRI values <span data-tex="\mathbf y"></span>. In every possible scan, linked regions move together.</p></div><div><p class="eq" data-tex="\mathbf y\sim p(\mathbf y\mid\mathbf x)"></p></div></div>
     <div class="st"><div><h2>The best single guess is their average.</h2><p>A standard model gives one answer, and training penalises its squared distance from the truth. The smallest error is in the middle.</p></div><div><p class="eq" data-tex="f^\star=\arg\min_f\,\mathbb E\,\lVert\mathbf y-f(\mathbf x)\rVert^2=\mathbb E[\mathbf y\mid\mathbf x]"></p><label>Move the guess<input id="guess" type="range" min="-2" max="2" step="0.01"></label></div></div>
     <div class="st"><div><h2>The average loses part of the links.</h2><p>A link means two regions vary together. That shared variation has two parts, and the average keeps only one.</p></div><div><p class="eq" data-tex="\mathrm{Cov}(\mathbf y)=\textcolor{#ff9350}{\underbrace{\mathbb E[\mathrm{Cov}(\mathbf y\mid\mathbf x)]}_{\text{lost}}}+\textcolor{#bcd3ff}{\underbrace{\mathrm{Cov}(\mathbb E[\mathbf y\mid\mathbf x])}_{\text{kept}}}"></p><p class="read"><b class="w">Lost</b> how regions vary together when the EEG window is the same.<br><b class="c">Kept</b> how their average changes from one window to the next.</p><label><span class="mval"></span><input class="many" type="range" min="0" max="7" step="1" aria-label="Trajectories averaged"></label></div></div>
-    <div class="st"><div><h2>BOLDFlow draws one sample instead.</h2><p>It learns the whole range, then draws one complete trajectory for all regions. Averaging <span data-tex="M"></span> trajectories divides the first part by <span data-tex="M"></span>. With one, it is not averaged away.</p></div><div><p class="eq" data-tex="\mathrm{Cov}(\bar{\mathbf y}_M)=\textcolor{#ff9350}{\tfrac1M\,\mathbb E[\mathrm{Cov}(\hat{\mathbf y}\mid\mathbf x)]}+\textcolor{#bcd3ff}{\mathrm{Cov}(\mathbb E[\hat{\mathbf y}\mid\mathbf x])}"></p><label><span class="mval"></span>, <span class="frac"></span> of the first part<input class="many" type="range" min="0" max="7" step="1" aria-label="Trajectories averaged"></label></div></div>
+    <div class="st"><div><h2>BOLDFlow draws one trajectory instead.</h2><p>It learns the whole range, then draws one complete predicted scan: a trajectory. Averaging <span data-tex="M"></span> trajectories divides the first part by <span data-tex="M"></span>. With one, it is not averaged away.</p></div><div><p class="eq" data-tex="\mathrm{Cov}(\bar{\mathbf y}_M)=\textcolor{#ff9350}{\tfrac1M\,\mathbb E[\mathrm{Cov}(\hat{\mathbf y}\mid\mathbf x)]}+\textcolor{#bcd3ff}{\mathrm{Cov}(\mathbb E[\hat{\mathbf y}\mid\mathbf x])}"></p><label><span class="mval"></span>, <span class="frac"></span> of the first part<input class="many" type="range" min="0" max="7" step="1" aria-label="Trajectories averaged"></label></div></div>
   </div>
   <p class="note">Simulated two-region example, chosen to make the effect visible. The measured effect comes after the method.</p>
 </div></section>
 
 <section id="method" class="tall method" style="--n:5.5" aria-label="The method"><div class="stage">
-  <canvas role="img" aria-label="The method as one drawing: EEG is read by two encoders, becomes a cloud of starting points, the cloud flows into linked fMRI signals, and overlapping blocks rebuild the scan and its network."></canvas>
+  <canvas role="img" aria-label="The method as one drawing: EEG is read by two encoders, becomes a cloud of starting points, the cloud flows into linked fMRI values, and overlapping blocks rebuild the scan and its network."></canvas>
   <div class="text">
     <div class="st"><div><h2>Read the EEG</h2><p>Two encoders read the same 32 seconds. REVE, pretrained on over 60,000 hours of EEG, follows the signal across time and electrodes. The other reads its frequencies at four scales.</p></div><p class="eq" data-tex="\mathbf c=\mathrm{Enc}(\mathbf x)"></p></div>
-    <div class="st"><div><h2>Start from an informed guess</h2><p>From the EEG, the model predicts a mean and a spread for every region. Each draw from this cloud is a starting point. Given the EEG, the regions are still drawn independently.</p></div><p class="eq" data-tex="\mathbf z_0\sim\mathcal N\big(\boldsymbol\mu_\phi(\mathbf c),\ \mathrm{diag}\,\boldsymbol\sigma_\phi^2(\mathbf c)\big)"></p></div>
-    <div class="st"><div><h2>Let the regions shape each other</h2><p>This is conditional flow matching. A learned velocity field moves each draw to an fMRI signal in 50 small steps. All regions move together, and their dependence forms along the way.</p></div><p class="eq" data-tex="\frac{d\mathbf z_\tau}{d\tau}=\mathbf v_\theta(\mathbf z_\tau,\tau\mid\mathbf c)"></p></div>
-    <div class="st"><div><h2>How it learns that field</h2><p>In training, the true fMRI is known. The network learns the straight path from the guess <span data-tex="\mathbf z_0"></span> to the measured signal <span data-tex="\mathbf y"></span>, at every point <span data-tex="\mathbf z_\tau"></span> along it. A second loss, <span data-tex="\mathcal L_{\mathrm{prior}}"></span>, keeps the guess close to the data.</p></div><p class="eq" data-tex="\mathcal L=\mathbb E\,\lVert\mathbf v_\theta(\mathbf z_\tau,\tau\mid\mathbf c)-(\mathbf y-\mathbf z_0)\rVert^2+\lambda\,\mathcal L_{\mathrm{prior}}"></p></div>
-    <div class="st"><div><h2>Rebuild the scan</h2><p>Each draw covers four fMRI volumes. The window slides by one, and neighbouring blocks are averaged inside this one trajectory. Whole trajectories are never averaged before computing the network.</p></div><p class="eq" data-tex="\hat{\mathbf y}_t=\tfrac1{K_t}\textstyle\sum_k\hat{\mathbf y}_t^{(k)},\quad\hat F_{ij}=\mathrm{corr}(\hat{\mathbf y}_i,\hat{\mathbf y}_j)"></p></div>
+    <div class="st"><div><h2>Start from an informed guess</h2><p>From the EEG, the model predicts a mean and a spread for every region. A random point of this cloud is the starting point. Given the EEG, the regions are still drawn independently.</p></div><p class="eq" data-tex="\mathbf z_0\sim\mathcal N\big(\boldsymbol\mu_\phi(\mathbf c),\ \mathrm{diag}\,\boldsymbol\sigma_\phi^2(\mathbf c)\big)"></p></div>
+    <div class="st"><div><h2>Let the regions shape each other</h2><p>This is conditional flow matching. A learned velocity field moves each starting point to fMRI values in 50 small steps. All regions move together, and their dependence forms along the way.</p></div><p class="eq" data-tex="\frac{d\mathbf z_\tau}{d\tau}=\mathbf v_\theta(\mathbf z_\tau,\tau\mid\mathbf c)"></p></div>
+    <div class="st"><div><h2>How it learns that field</h2><p>In training, the true fMRI is known. The model learns the straight path from the starting point <span data-tex="\mathbf z_0"></span> to the measured values <span data-tex="\mathbf y"></span>, at every point <span data-tex="\mathbf z_\tau"></span> along it. A second loss, <span data-tex="\mathcal L_{\mathrm{prior}}"></span>, keeps the starting point close to the data.</p></div><p class="eq" data-tex="\mathcal L=\mathbb E\,\lVert\mathbf v_\theta(\mathbf z_\tau,\tau\mid\mathbf c)-(\mathbf y-\mathbf z_0)\rVert^2+\lambda\,\mathcal L_{\mathrm{prior}}"></p></div>
+    <div class="st"><div><h2>Rebuild the scan</h2><p>Each result is a block of four fMRI volumes. The window slides by one, and neighbouring blocks are averaged inside this one trajectory. Whole trajectories are never averaged before computing the network.</p></div><p class="eq" data-tex="\hat{\mathbf y}_t=\tfrac1{K_t}\textstyle\sum_k\hat{\mathbf y}_t^{(k)},\quad\hat F_{ij}=\mathrm{corr}(\hat{\mathbf y}_i,\hat{\mathbf y}_j)"></p></div>
     <div class="st"><div><h2>From EEG to network</h2><p>The same path, end to end: 96.4 million parameters, about 2.5 hours of training on one GPU.</p></div></div>
   </div>
   <p class="note">Illustration with simulated signals. The flow is computed live.</p>
@@ -68,9 +68,9 @@
 
 <section class="proof" aria-labelledby="proof-h">
   <div><h2 id="proof-h">Average the trajectories and the network fades.</h2><p>Same trained model, same EEG. Only the number of averaged trajectories changes.</p>
-  <p class="big"><output id="pv">0.584</output></p><p class="cap">correlation between predicted and measured links, <b id="pm">one trajectory</b>. 1 is identical, 0 is unrelated.</p>
-  <input id="pr" type="range" min="0" max="5" step="1" value="0" aria-label="Samples averaged"></div>
-  <canvas role="img" aria-label="From 1 to 200 averaged samples, network similarity falls from 0.584 to 0.471 while time-course accuracy rises from 0.326 to 0.338."></canvas>
+  <p class="big"><output id="pv">0.584</output></p><p class="cap">network similarity, <b id="pm">one trajectory</b>: the correlation between predicted and measured links. 1 is identical, 0 is unrelated.</p>
+  <input id="pr" type="range" min="0" max="5" step="1" value="0" aria-label="Trajectories averaged"></div>
+  <canvas role="img" aria-label="From 1 to 200 averaged trajectories, network similarity falls from 0.584 to 0.471 while the similarity of single signals rises from 0.326 to 0.338."></canvas>
 </section>
 
 <div id="results"></div>
@@ -84,20 +84,20 @@
 <section class="res two" aria-labelledby="r2">
   <div class="q"><h2 id="r2">It works at rest and in sleep.</h2><p>Same configuration, trained separately on each dataset and tested on people left out of training.</p></div>
   <div id="sets"></div>
-  <p class="fine">Similarity between predicted and measured network (FC correlation). Mean of 15 runs: five groups of people, three seeds.</p>
+  <p class="fine">Network similarity, called FC correlation in the paper. Mean of 15 runs: five groups of people, three seeds.</p>
 </section>
 
 <section class="res grain" aria-labelledby="r3">
   <canvas class="brain" aria-hidden="true"></canvas>
   <div class="q"><h2 id="r3">It holds with 512 regions.</h2><p>The same electrodes, with the brain split into more and more regions.</p>
     <div class="seg" role="group" aria-label="Number of regions"><button type="button" aria-pressed="true">64</button><button type="button" aria-pressed="false">256</button><button type="button" aria-pressed="false">512</button></div>
-    <p class="big"><output id="gv">0.584</output></p><p class="cap">BOLDFlow, against <b id="gn">0.428</b> for NeuroBOLT</p></div>
+    <p class="big"><output id="gv">0.584</output></p><p class="cap">network similarity of BOLDFlow, against <b id="gn">0.428</b> for NeuroBOLT</p></div>
   <p class="fine">The parcels drawn here are illustrative. The paper uses the components of the DiFuMo atlas.</p>
 </section>
 
 <section class="res ctrl" aria-labelledby="r4">
-  <div class="q"><h2 id="r4">It needs the right EEG.</h2><p>Swap in another person’s EEG, or shift it by three minutes, and the match with the measured network drops.</p></div>
-  <canvas role="img" aria-label="Advantage of the right EEG, 95 percent intervals. Over another person's EEG: 0.070 to 0.280. Over the same EEG shifted by 180 seconds: 0.016 to 0.041."></canvas>
+  <div class="q"><h2 id="r4">It needs the right EEG.</h2><p>Swap in another person’s EEG, or shift it by three minutes, and the predicted network moves away from the measured one.</p></div>
+  <canvas role="img" aria-label="Advantage of the right EEG. Over another person's EEG, 95 percent interval: 0.070 to 0.280. Over the same EEG shifted by 180 seconds: 0.016 to 0.041."></canvas>
   <p class="fine">Two different measures, each on its own scale. Top: network similarity beyond what all people share, with the same sign in all five groups. Bottom: how the network changes over two-minute windows.</p>
 </section>
 

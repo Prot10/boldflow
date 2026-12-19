@@ -40,7 +40,7 @@ const poke=whileSeen(el,t=>{if(!V.fit())return;const{W,H,x}=V,p=pos(),up=H>=W,P=
  // --- 3 and 4: both regions on one axis, for one scan or for the average of many
  if(pair>.01){const lm=mU!=null?Math.log(mU):Math.log(K)*(p<3?sm(p,2.2,2.66):1-sm(p,3.02,3.34)),M=cl(Math.exp(lm),1,K),a=avg(0,M),b=avg(1,M),q=corr(a,b),one=Math.round(M)===1,t0=s1+fs*(low?2.1:2.9);
   const ph=up?(bot-t0)*.5:bot-t0,py=t0+ph*.5,pa=Math.min(ph/6.1,pw*.075),Y=v=>py-v*pa;
-  text(x,one?'One fMRI scan':'Average of '+Math.round(M)+' scans',P,t0-fs*.55,{c:C.ink,sz:fs,w:560,al:pair});rule(P,py,P+pw,py,pair*.16);
+  const tj=p+.14>=3;text(x,tj?(one?'One trajectory':'Average of '+Math.round(M)+' trajectories'):(one?'One fMRI scan':'Average of '+Math.round(M)+' scans'),P,t0-fs*.55,{c:C.ink,sz:fs,w:560,al:pair});rule(P,py,P+pw,py,pair*.16);
   line(D[0][1],X,Y,C.r2,1.2,pair*.2);line(D[0][0],X,Y,C.r1,1.2,pair*.2);line(b,X,Y,C.r2,3.2,pair);line(a,X,Y,C.r1,3.2,pair);
   {let lx=P+pw;for(const[s,c]of[['Region 2',C.r2],['Region 1',C.r1]]){text(x,s,lx,t0-fs*.55,{c,sz:fs,w:560,an:'right',al:pair});lx-=fs*5.2}}
   // the same two signals against each other, with the link they form
@@ -48,7 +48,7 @@ const poke=whileSeen(el,t=>{if(!V.fit())return;const{W,H,x}=V,p=pos(),up=H>=W,P=
   rule(ox-s/2,oy,ox+s/2,oy,pair*.22);rule(ox,oy-s/2,ox,oy+s/2,pair*.22);const ma=mean(a),mb=mean(b),va=mean(a.map(v=>(v-ma)**2)),vb=mean(b.map(v=>(v-mb)**2)),co=mean(a.map((v,i)=>(v-ma)*(b[i]-mb))),th=.5*Math.atan2(2*co,va-vb),ro=Math.hypot((va-vb)/2,co),l1=(va+vb)/2+ro,l2=Math.max(0,(va+vb)/2-ro);
   x.globalAlpha=pair*.16;x.fillStyle=C.r1;x.beginPath();x.ellipse(ox+ma*k,oy-mb*k,2*Math.sqrt(l1)*k,2*Math.sqrt(l2)*k,-th,0,TAU);x.fill();x.globalAlpha=1;for(let i=0;i<N;i++)dot(ox+a[i]*k,oy-b[i]*k,up||low?2:2.8,C.r1,pair*.85);
   const side=up||low,nx=up?P+cw:low?ox-s/2-fs*1.4:ox,an=side?'right':'center';text(x,q.toFixed(2),nx,side?oy+big*.2:bot-fs*1.5,{c:C.ink,sz:big,w:430,an,al:pair});text(x,low?'link':up?'link (correlation)':'link between them (correlation)',nx,side?oy+big*.2+fs*1.6:bot-fs*.1,{sz:fs,an,al:pair});
-  const mi=MS.reduce((c,v,i)=>Math.abs(Math.log(v)-lm)<Math.abs(Math.log(MS[c])-lm)?i:c,0);$$('.many',el).forEach(e=>{if(mU==null)e.value=mi});$$('.mval',el).forEach(e=>e.textContent=one?'1 trajectory':Math.round(M)+' trajectories averaged');$$('.frac',el).forEach(e=>e.textContent=+(100/M).toFixed(1)+'%')}
+  const mi=MS.reduce((c,v,i)=>Math.abs(Math.log(v)-lm)<Math.abs(Math.log(MS[c])-lm)?i:c,0);$$('.many',el).forEach(e=>{if(mU==null)e.value=mi});$$('.mval',el).forEach((e,i)=>{const w=i?'trajector':'scan';e.textContent=one?'1 '+w+(i?'y':''):Math.round(M)+' '+w+(i?'ies':'s')+' averaged'});$$('.frac',el).forEach(e=>e.textContent=+(100/M).toFixed(1)+'%')}
  if(gU==null)gR.value=g-VM;
 },3);
 gR.addEventListener('input',()=>{gU=geo.VM+ +gR.value;poke()});$$('.many',el).forEach(e=>e.addEventListener('input',()=>{mU=MS[+e.value];poke()}));
