@@ -33,14 +33,6 @@ const seen=(el,f)=>new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.di
   br.draw(B,{ry:-.8+ry+(still?0:Math.sin(t*.15)*.35),rx:.22,s:nar?W*.4:Math.min(W*.4,H*.43),cx:W*.5,cy:H*.5},{par:1,lv:w,t})},3);br.onready=poke;
  bt.forEach((b,i)=>b.addEventListener('click',()=>{lv=i;bt.forEach((q,j)=>q.setAttribute('aria-pressed',j===i));$('#gv').textContent=VV[i][0].toFixed(3);$('#gn').textContent=VV[i][1].toFixed(3);poke()}));
  cv.addEventListener('pointerdown',e=>{px=e.clientX;cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',e=>{if(px!=null){ry+=(e.clientX-px)*.006;px=e.clientX;poke()}});cv.addEventListener('pointerup',()=>px=null)}
-// ---- controls: the advantage of the right EEG, with its interval
-{const el=$('.ctrl'),V=new View($('canvas',el)),r=rng(12);const tr=(k,u)=>Math.sin(u*9+k*2.1)*.5*(.6+.4*Math.sin(u*1.3+k))+Math.sin(u*23+k*5)*.28+Math.sin(u*41+k*3)*.18;let on=0;
- whileSeen(el,(t,dt)=>{if(!V.fit())return;on=still?1:Math.min(1,on+dt*.6);const{W,H,x}=V,nar=W<700,fs=nar?14:18,lw=nar?W:W*.34,x0=nar?0:W*.42,x1=W-(nar?6:20),rows=[['Over another person’s EEG',.070,.280,.3],['Over the same EEG, shifted by 3 minutes',.016,.041,.05]],rh=(H-fs*3)/2;
-  rows.forEach(([n,a,b,mx],i)=>{const X=v=>mix(x0,x1,v/mx),y=rh*i+(nar?rh*.16:rh*.5);for(let k=0;k<3;k++){const q=(k-1)*(nar?14:rh*.16),yy=y+q+(nar?fs*1.2:0);x.lineWidth=1.3;for(const g of[0,1]){x.strokeStyle=g?C.dim:C.eeg;x.globalAlpha=g?.8:1;x.beginPath();const m=lw*.5;for(let s=0;s<=120;s++){const f=s/120,px=g?m+14+f*(m-14):f*m,u=f*3+t*.5+(i===0?g*40*(k+1.3):-g*1.9);x.lineTo(px,yy-tr(i===0&&g?k+7:k,u)*(nar?6:rh*.06))}x.stroke()}x.globalAlpha=1}
-   const yb=nar?y+rh*.48:y,e=sm(on,i*.2,.7+i*.2);text(x,n,nar?12:x0+14,yb-(nar?20:26),{c:C.ink,sz:fs,w:500});x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=1;x.beginPath();x.moveTo(x0,yb);x.lineTo(x1,yb);x.stroke();x.fillStyle=C.r1;x.beginPath();x.roundRect(X(a),yb-5,Math.max(10,(X(b)-X(a))*e),10,5);x.fill();
-   text(x,`+${a.toFixed(3)} to +${b.toFixed(3)}`,X(a),yb+(nar?24:32),{c:C.r1,sz:fs,w:560,al:e});x.strokeStyle=C.ink;x.lineWidth=1.5;x.beginPath();x.moveTo(x0+.75,yb-12);x.lineTo(x0+.75,yb+12);x.moveTo(x1,yb-5);x.lineTo(x1,yb+5);x.stroke();text(x,'0',x0,yb+(nar?30:34),{sz:fs-2});text(x,String(mx),x1,yb+(nar?30:34),{sz:fs-2,an:'right'})});
-  text(x,'0 is no difference. Bars are intervals of the gain; the top one is at 95%.',x0,H-4,{sz:nar?12:fs-2})},3)}
-
 // ---- three facts, each with its own small drawing
 {const S=(i,w,h,b)=>{const e=$(`[data-f="${i}"]`);e.setAttribute('viewBox',`0 0 ${w} ${h}`);e.setAttribute('aria-hidden','true');e.innerHTML=b};
  const X=v=>8+v*4.84,t=(v,n,up,c,an='middle')=>`<circle cx="${X(v)}" cy="40" r="${c===C.r1?7:4.5}" fill="${c}"/><text x="${X(v)}" y="${up?22:66}" fill="${c}" text-anchor="${an}">${n}</text>`;

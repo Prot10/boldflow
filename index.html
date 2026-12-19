@@ -90,16 +90,10 @@
 
 <section class="res grain" aria-labelledby="r3">
   <canvas class="brain" aria-hidden="true"></canvas>
-  <div class="q"><h2 id="r3">It holds with 512 regions.</h2><p>The same electrodes, with the brain split into more and more regions.</p>
+  <div class="q"><h2 id="r3">It leads at 64, 256 and 512 regions.</h2><p>The same electrodes, with the brain split into more and more regions. At each scale it has the highest network similarity of the compared methods.</p>
     <div class="seg" role="group" aria-label="Number of regions"><button type="button" aria-pressed="true">64</button><button type="button" aria-pressed="false">256</button><button type="button" aria-pressed="false">512</button></div>
     <p class="big"><output id="gv">0.584</output></p><p class="cap">network similarity of BOLDFlow, against <b id="gn">0.428</b> for NeuroBOLT</p></div>
   <p class="fine">The regions drawn here are illustrative. The paper uses the components of the DiFuMo atlas.</p>
-</section>
-
-<section class="res ctrl" aria-labelledby="r4">
-  <div class="q"><h2 id="r4">It needs the right EEG.</h2><p>Swap in another person’s EEG, or shift it by three minutes, and the predicted network moves away from the measured one.</p></div>
-  <canvas role="img" aria-label="Advantage of the right EEG. Over another person's EEG, 95 percent interval: 0.070 to 0.280. Over the same EEG shifted by 180 seconds: 0.016 to 0.041."></canvas>
-  <p class="fine">Two different measures, each on its own scale. Top: network similarity beyond what all people share, with the same sign in all five groups. Bottom: how the network changes over two-minute windows.</p>
 </section>
 
 <section class="facts" aria-label="More results">
