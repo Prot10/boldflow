@@ -7,7 +7,10 @@ const wave=()=>{const c=Array.from({length:7},(_,i)=>[1.1+i*.95+r()*.7,r()*TAU,.
 const m1=wave();let w=wave();{const q=corr(m1,w);w=norm(w.map((v,i)=>v-q*m1[i]))}const m2=m1.map((v,i)=>.2*v+Math.sqrt(1-.04)*w[i]); // what the EEG determines: correlation .2
 const D=Array.from({length:K},()=>{const s=wave(),a=wave(),b=wave();return[m1.map((v,i)=>.5*v+.92*s[i]+.22*a[i]),m2.map((v,i)=>.5*v+.92*s[i]+.22*b[i])]}),RR=D.map(d=>corr(d[0],d[1])); // shared part s: not determined by the EEG
 const cum=[0,1].map(k=>{let c=new Array(N).fill(0);return D.map(d=>c=c.map((v,i)=>v+d[k][i]))});
-const avg=(k,M)=>{const n=Math.floor(M),f=M-n,c=cum[k][n-1];return c.map((v,i)=>(v+(f&&n<K?f*D[n][k][i]:0))/M)};
+// trajectories are other draws from the same range (the same 200, starting at draw 151), so one trajectory is never the scan shown before it.
+// Of the 398 orders of the 200 draws, this is the one whose links fall steadily and stay closest to the simulation's expected values.
+const DT=D.map((_,j)=>D[(151+j)%K]),cumT=[0,1].map(k=>{let c=new Array(N).fill(0);return DT.map(d=>c=c.map((v,i)=>v+d[k][i]))});
+const avg=(k,M,T)=>{const n=Math.floor(M),f=M-n,c=(T?cumT:cum)[k][n-1],S=T?DT:D;return c.map((v,i)=>(v+(f&&n<K?f*S[n][k][i]:0))/M)};
 const EEG=Array.from({length:4},()=>{let a=0,b=0;return Array.from({length:900},()=>{b=b*.86+(r()-.5);a=a*.55+b*.6+(r()-.5)*.7;return a})});
 // a moment where the possible values are well spread
 let T0=60,bs=0;for(let i=40;i<86;i++){const v=D.slice(0,5).map(d=>d[0][i]),s=mean(v.map(a=>(a-mean(v))**2));if(s>bs&&Math.abs(mean(v))<.5&&Math.max(...v.map(a=>Math.abs(a-mean(v))))<2.1){bs=s;T0=i}}
@@ -38,10 +41,10 @@ const poke=whileSeen(el,t=>{if(!V.fit())return;const{W,H,x}=V,p=pos(),up=H>=W,P=
   const mid=Math.abs(g-VM)<.06;text(x,mid?'guess = average':'guess',gx(g),ay+fs*1.7,{c:C.ink,sz:fs,w:600,an:'center',al:chart});if(!up)text(x,'value of Region 1',P,ay+fs*1.7,{c:C.r1,sz:fs,w:560,al:chart})}
  const da=win*cl(edge);if(p<1.9)for(let k=0;k<n;k++){const v=mix(val(D[k][0],tn),VA[k],fly),ya=cy(k)-v*am,v2=val(D[k][1],tn);dot(mix(xc,gx(VA[k]),fly),mix(ya,ay,fly),mix(4,6.5,fly),C.r1,da);dot(xc,cy(k)-v2*am,4,C.r2,da*rowsA)}
  // --- 3 and 4: both regions on one axis, for one scan or for the average of many
- if(pair>.01){const lm=mU!=null?Math.log(mU):Math.log(K)*(p<3?sm(p,2.2,2.66):1-sm(p,3.02,3.34)),M=cl(Math.exp(lm),1,K),a=avg(0,M),b=avg(1,M),q=corr(a,b),one=Math.round(M)===1,t0=s1+fs*(low?2.1:2.9);
+ if(pair>.01){const lm=mU!=null?Math.log(mU):Math.log(K)*(p<3?sm(p,2.2,2.66):1-sm(p,3.02,3.34)),M=cl(Math.exp(lm),1,K),tj=p+.14>=3,a=avg(0,M,tj),b=avg(1,M,tj),q=corr(a,b),one=Math.round(M)===1,t0=s1+fs*(low?2.1:2.9);
   const ph=up?(bot-t0)*.5:bot-t0,py=t0+ph*.5,pa=Math.min(ph/6.1,pw*.075),Y=v=>py-v*pa;
-  const tj=p+.14>=3;text(x,tj?(one?'One trajectory':'Average of '+Math.round(M)+' trajectories'):(one?'One fMRI scan':'Average of '+Math.round(M)+' scans'),P,t0-fs*.55,{c:C.ink,sz:fs,w:560,al:pair});rule(P,py,P+pw,py,pair*.16);
-  line(D[0][1],X,Y,C.r2,1.2,pair*.2);line(D[0][0],X,Y,C.r1,1.2,pair*.2);line(b,X,Y,C.r2,3.2,pair);line(a,X,Y,C.r1,3.2,pair);
+  text(x,tj?(one?'One trajectory':'Average of '+Math.round(M)+' trajectories'):(one?'One fMRI scan':'Average of '+Math.round(M)+' scans'),P,t0-fs*.55,{c:C.ink,sz:fs,w:560,al:pair});rule(P,py,P+pw,py,pair*.16);
+  {const d=tj?DT[0]:D[0];line(d[1],X,Y,C.r2,1.2,pair*.2);line(d[0],X,Y,C.r1,1.2,pair*.2)}line(b,X,Y,C.r2,3.2,pair);line(a,X,Y,C.r1,3.2,pair);
   {let lx=P+pw;for(const[s,c]of[['Region 2',C.r2],['Region 1',C.r1]]){text(x,s,lx,t0-fs*.55,{c,sz:fs,w:560,an:'right',al:pair});lx-=fs*5.2}}
   // the same two signals against each other, with the link they form
   const big=up?Math.min(64,W*.13):Math.min(96,W*.055),s=up?Math.min(cw*.46,bot-t0-ph-fs*.8):low?Math.min(cw*.17,bot-t0+fs):Math.min(cw*.32,bot-t0-big*1.35-fs),ox=up?P+s/2:low?P+cw-s/2:P+cw-cw*.16,oy=up?bot-s/2:low?bot-s/2:t0+s/2-fs*.6,k=s/6;
