@@ -1,6 +1,7 @@
 // The only file to edit when the paper changes status. Empty values are hidden on the page.
 window.PAGE = {
-  venue: 'ICLR 2027',
+  // Shown in the tag above the title.
+  venue: 'Accepted at ICLR 2027',
   // An empty link shows its button as "soon".
   links: { OpenReview: 'https://openreview.net/forum?id=JdSRS0BDoS', GitHub: 'https://github.com/Prot10/boldflow', arXiv: '' },
   bibtex: `@inproceedings{protani2027boldflow,
