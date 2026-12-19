@@ -2,6 +2,8 @@
 window.PAGE = {
   // Shown in the tag above the title.
   venue: 'Accepted at ICLR 2027',
+  // The page of the film: what the share buttons of the player send.
+  film: 'https://prot10.github.io/boldflow/film/',
   // An empty link shows its button as "soon".
   links: { OpenReview: 'https://openreview.net/forum?id=JdSRS0BDoS', GitHub: 'https://github.com/Prot10/boldflow', arXiv: '' },
   // Icons after an author's name: a globe for `web`, the LinkedIn mark for `linkedin`. An empty value shows no icon.
