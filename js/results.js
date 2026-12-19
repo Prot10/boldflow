@@ -30,7 +30,7 @@ const seen=(el,f)=>new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.di
 // ---- finer and finer regions
 {const el=$('.grain'),cv=$('canvas',el),B=new View(cv,true),br=new Brain(cv),VV=[[.584,.428],[.620,.427],[.550,.433]],bt=$$('.seg button',el);let lv=0,w=[1,0,0],dr=0,ry=0,px=null;const r=rng(31),ph=Array.from({length:512},()=>[r()*TAU,.35+r()*.5,r()]);
  const poke=whileSeen(el,(t,dt)=>{if(!B.fit())return;w=w.map((v,i)=>still?+(i===lv):v+((i===lv)-v)*.12);const{W,H}=B,nar=W<760;if(br.ready)for(let i=0;i<512;i++)br.act[i]=255*cl(.12+.62*Math.pow(.5+.5*Math.sin(t*ph[i][1]+ph[i][0]),2)+.2*ph[i][2]);
-  br.draw(B,{ry:-.8+ry+(still?0:Math.sin(t*.15)*.35),rx:.22,s:nar?W*.4:Math.min(W*.4,H*.43),cx:W*.5,cy:H*.5},{par:1,lv:w,t,slices:46,body:1.5})},3);br.onready=poke;
+  br.draw(B,{ry:-.8+ry+(still?0:Math.sin(t*.15)*.35),rx:.22,s:nar?W*.4:Math.min(W*.4,H*.43),cx:W*.5,cy:H*.5},{par:1,lv:w,t})},3);br.onready=poke;
  bt.forEach((b,i)=>b.addEventListener('click',()=>{lv=i;bt.forEach((q,j)=>q.setAttribute('aria-pressed',j===i));$('#gv').textContent=VV[i][0].toFixed(3);$('#gn').textContent=VV[i][1].toFixed(3);poke()}));
  cv.addEventListener('pointerdown',e=>{px=e.clientX;cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',e=>{if(px!=null){ry+=(e.clientX-px)*.006;px=e.clientX;poke()}});cv.addEventListener('pointerup',()=>px=null)}
 // ---- controls: the advantage of the right EEG, with its interval
