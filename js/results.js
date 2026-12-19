@@ -22,7 +22,7 @@ const seen=(el,f)=>new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.di
   P.forEach((p,i)=>{x.fillStyle=net<0||K.net[i]===net?C.ink:'#3a3f48';x.beginPath();x.arc(p[0],p[1],2,0,7);x.fill()});
   text(x,lab,cx,cy+R+fs*2.7+18,{c:C.ink,sz:fs,w:520,an:'center'});text(x,String(shown),cx,cy+R+fs*2.7+18+n*1.05,{c,sz:n,w:420,an:'center'})};
  const ALL=new Set(K.gt.map(key));
- const poke=whileSeen(cv,(t,dt)=>{if(!V.fit())return;on=still?3:Math.min(3,on+dt*.75);const{W,H,x}=V,nar=W<760;if(nar){const R=W*.35,g=H/3;[['Measured with fMRI',ALL,C.ink],['BOLDFlow',bf,C.r1],['NeuroBOLT',nb,C.soft]].forEach(([l,s,c],i)=>ring(x,W/2,g*i+R+34,R,s,t,l,38,c,16,i*.5))}else{const n=Math.min(84,W*.055),fs=Math.max(16,W*.0135),R=Math.min(W*.143,W/6-40,(H-fs*3-n*1.2)/2-38);[['Measured with fMRI',ALL,C.ink],['BOLDFlow',bf,C.r1],['NeuroBOLT',nb,C.soft]].forEach(([l,s,c],i)=>ring(x,W*(i*2+1)/6,R+36,R,s,t,l,n,c,fs,i*.6))}},3);
+ const poke=whileSeen(cv,(t,dt)=>{if(!V.fit())return;on=still?3:Math.min(3,on+dt*.75);const{W,H,x}=V,nar=H>W;if(nar){const R=W*.35,g=H/3;[['Measured with fMRI',ALL,C.ink],['BOLDFlow',bf,C.r1],['NeuroBOLT',nb,C.soft]].forEach(([l,s,c],i)=>ring(x,W/2,g*i+R+34,R,s,t,l,38,c,16,i*.5))}else{const n=Math.min(84,W*.055),fs=Math.max(16,W*.0135),R=Math.min(W*.143,W/6-40,(H-fs*3-n*1.2)/2-38);[['Measured with fMRI',ALL,C.ink],['BOLDFlow',bf,C.r1],['NeuroBOLT',nb,C.soft]].forEach(([l,s,c],i)=>ring(x,W*(i*2+1)/6,R+36,R,s,t,l,n,c,fs,i*.6))}},3);
  const set=n=>{net=n;$$('#nets button').forEach((b,i)=>b.setAttribute('aria-pressed',i===n));poke()};let pin=-1;$$('#nets button').forEach((b,i)=>{b.addEventListener('pointerenter',e=>e.pointerType==='mouse'&&set(i));b.addEventListener('pointerleave',e=>e.pointerType==='mouse'&&set(pin));b.addEventListener('click',()=>{pin=pin===i?-1:i;set(pin)})})}
 // ---- two datasets
 {const el=$('#sets'),D=[['Rest','22 people, 29 scans',[['UnEBOLT',.418],['NeuroBOLT',.428],['BOLDFlow',.584]]],['Rest and sleep','33 people, 229 scans',[['UnEBOLT',.274],['NeuroBOLT',.340],['BOLDFlow',.528]]]];
@@ -33,10 +33,9 @@ const seen=(el,f)=>new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.di
   br.draw(B,{ry:-.8+ry+(still?0:Math.sin(t*.15)*.35),rx:.22,s:nar?W*.4:Math.min(W*.4,H*.43),cx:W*.5,cy:H*.5},{par:1,lv:w,t})},3);br.onready=poke;
  bt.forEach((b,i)=>b.addEventListener('click',()=>{lv=i;bt.forEach((q,j)=>q.setAttribute('aria-pressed',j===i));$('#gv').textContent=VV[i][0].toFixed(3);$('#gn').textContent=VV[i][1].toFixed(3);poke()}));
  cv.addEventListener('pointerdown',e=>{px=e.clientX;cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',e=>{if(px!=null){ry+=(e.clientX-px)*.006;px=e.clientX;poke()}});cv.addEventListener('pointerup',()=>px=null)}
-// ---- three facts, each with its own small drawing
+// ---- two facts, each with its own small drawing
 {const S=(i,w,h,b)=>{const e=$(`[data-f="${i}"]`);e.setAttribute('viewBox',`0 0 ${w} ${h}`);e.setAttribute('aria-hidden','true');e.innerHTML=b};
  const X=v=>8+v*4.84,t=(v,n,up,c,an='middle')=>`<circle cx="${X(v)}" cy="40" r="${c===C.r1?7:4.5}" fill="${c}"/><text x="${X(v)}" y="${up?22:66}" fill="${c}" text-anchor="${an}">${n}</text>`;
  S(0,500,76,`<path d="M8 40H492" stroke="#ffffff30"/>`+t(5,'chance 5%',1,C.soft,'start')+t(73,'NeuroBOLT 73%',0,C.soft,'end')+t(84,'BOLDFlow 84%',1,C.r1,'end')+t(91,'real fMRI 91%',0,C.ink));
  $('[data-f="0"]').setAttribute('aria-hidden','false');$('[data-f="0"]').setAttribute('role','img');$('[data-f="0"]').setAttribute('aria-label','Chance 5%, NeuroBOLT 73%, BOLDFlow 84%, real fMRI 91%');
- S(1,500,34,Array.from({length:26},(_,i)=>`<circle cx="${12+i*19}" cy="17" r="6.5" fill="${i<6?C.eeg:'none'}" stroke="${i<6?C.eeg:C.dim}" stroke-width="1.5"/>`).join(''));
- const Y=v=>8+v*38;S(2,500,66,`<path d="M8 20H492" stroke="#ffffff30"/><path d="M8 10V30" stroke="${C.ink}"/><path d="M${Y(2)} 20H${Y(11.5)}" stroke="${C.r1}" stroke-width="8" stroke-linecap="round"/><circle cx="${Y(6.9)}" cy="20" r="7" fill="${C.bg}" stroke="${C.r1}" stroke-width="3"/><text x="${Y(2)}" y="52" fill="${C.soft}">95% interval: 2.0% to 11.5% less error</text>`)}
+ S(1,500,34,Array.from({length:26},(_,i)=>`<circle cx="${12+i*19}" cy="17" r="6.5" fill="${i<6?C.eeg:'none'}" stroke="${i<6?C.eeg:C.dim}" stroke-width="1.5"/>`).join(''));}
