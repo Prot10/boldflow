@@ -1,5 +1,5 @@
 // The whole method as one drawing, with a camera that walks along it.
-import{$,View,whileSeen,progress,stepper,rng,gauss,mean,norm,corr,C,TAU,sm,mix,cl,rgba,hot,text,still}from'./core.js';
+import{$,View,whileSeen,progress,stepper,rng,gauss,mean,norm,corr,C,TAU,sm,mix,cl,rgba,hot,text,still,FONT}from'./core.js';
 const el=$('.method'),V=new View($('canvas',el)),pos=progress(el,6),step=stepper(el),r=rng(4242),g=gauss(r);
 const eegRamp=(v,a=1)=>{v=cl(v);return`rgba(${Math.round(mix(14,205,v))},${Math.round(mix(18,222,v))},${Math.round(mix(32,255,v))},${a})`};
 // ---- station 1: 26 traces, patches, spectra
@@ -66,7 +66,11 @@ whileSeen(el,t=>{if(!V.fit())return;const{W,H,x}=V,nar=W<=1100&&H>=W,low=H<560,p
   lab(nar||low?'4-volume blocks':'One block: four volumes',bx,by-14,{c:C.ink,w:560});lab(nar||low?'Averaged':'Neighbours averaged',bx,nar?262:246,{c:C.ink,w:560,al:av});
   const cu=sm(q,.45,.8),ux=2445,uw=270;for(let i=0;i<RG;i++){const P=[];for(let s=0;s<TT*cu;s++)P.push([ux+s/(TT-1)*uw,-222+i*18.6-Y[i][s]*6.5]);if(P.length>1)path(P,hotHex(.45+.5*((i/6|0)/3)),1.6,.95)}lab(nar||low?'All regions':'Every region, full length',ux,by-14,{c:C.ink,w:560,al:cu});
   const mx=2775,ms=13.6;FC.forEach((R,i)=>R.forEach((z,j)=>{const a=sm(q,.7+.2*(i+j)/48,.8+.2*(i+j)/48);if(a<=0)return;x.globalAlpha=a;x.fillStyle=z>0?hot(.08+.92*z*z*.9+.05):eegRamp(.04+.25*-z);x.fillRect(X(mx+j*ms),YY(-163+i*ms),(ms-1)*S,(ms-1)*S)}));x.globalAlpha=1;lab('Network',mx,-178,{c:C.ink,w:560,al:sm(q,.7,.85)})}
- if(ov>.01){const yy=nar?-272:-300;[['EEG',-520],['Two encoders',-50],[nar?'Guess, then flow':'Informed guess, then flow',1020],['Blocks',2110],[nar&&W<370?'Signals':'Trajectory',2445],['Network',2775]].forEach(([s,u])=>(nar&&s==='Blocks')||(dx=u<600?0:u<2000?q1:q2,dy=nar?(u<600?-300:310)*ov:0,text(x,s,X(u),YY(yy),{c:C.ink,sz:fs+1,w:520,al:ov})))}
+ if(ov>.01){const yy=nar?-272:-300,LB=[['EEG',-520],['Two encoders',-50],['Informed guess, then flow',1020],['Blocks',2110],['Trajectory',2445],['Network',2775]].filter(([s])=>!(nar&&s==='Blocks')).map(([s,u])=>{dx=u<600?0:u<2000?q1:q2;dy=nar?(u<600?-300:310)*ov:0;return{s,x0:X(u),y:YY(yy)}});
+  // a label never runs into the next one on its row: it breaks at its comma first, then all labels shrink together
+  x.save();x.font=`520 ${fs+1}px ${FONT}`;LB.forEach((l,i)=>{const nx=LB.slice(i+1).find(m=>Math.abs(m.y-l.y)<2);l.room=(nx?nx.x0:W-8)-l.x0-10;l.parts=x.measureText(l.s).width>l.room&&l.s.includes(', ')?l.s.split(', ').map((p,j,a)=>p+(j<a.length-1?',':'')):[l.s]});
+  const k=Math.min(1,...LB.flatMap(l=>l.parts.map(p=>l.room/x.measureText(p).width)));x.restore();
+  LB.forEach(l=>l.parts.forEach((p,j)=>text(x,p,l.x0,l.y+(nar?j:j+1-l.parts.length)*(fs+6)*k,{c:C.ink,sz:(fs+1)*k,w:520,al:ov})))}
  // neighbours fade at the sides
  if(ov<.99&&!nar)for(const s of[0,1]){const w=W*.13,q=x.createLinearGradient(s?W:0,0,s?W-w:w,0);q.addColorStop(0,`rgba(6,6,7,${1-ov})`);q.addColorStop(.35,`rgba(6,6,7,${.9*(1-ov)})`);q.addColorStop(1,'rgba(6,6,7,0)');x.fillStyle=q;x.fillRect(s?W-w:0,0,w,H)}
 },5);
