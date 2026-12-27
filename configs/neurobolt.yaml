@@ -1,0 +1,30 @@
+seed: 12345
+k_folds: 5
+reve_weights: checkpoints/model.safetensors
+
+data:
+  dataset: neurobolt
+  tr: 2.1
+  num_workers: 4
+
+model:
+  input_length: 6400
+  n_rois: 64
+  n_out_timesteps: 4
+  embed_dim: 512
+  velocity_layers: 4
+  n_inference_steps: 50
+  prior_beta: 0.5
+  prior_loss_weight: 1.0
+  prior_sigma_floor: 0.05
+  prior_init_sigma: 0.2
+
+training:
+  epochs: 30
+  batch_size: 32
+  lr: 1.0e-4
+  min_lr: 1.0e-6
+  weight_decay: 0.01
+  warmup_epochs: 3
+  max_grad_norm: 2.0
+  patience: 10

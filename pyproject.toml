@@ -1,0 +1,31 @@
+[project]
+name = "boldflow"
+version = "1.0.0"
+description = "Network-Level Recovery of fMRI Connectivity from EEG via Conditional Flow Matching"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = [
+    "torch>=2.3",
+    "numpy>=1.24",
+    "scipy>=1.11",
+    "pandas>=2.0",
+    "mne>=1.6",
+    "linear-attention-transformer>=0.19.1",
+    "safetensors>=0.4",
+    "huggingface-hub>=1.0",
+    "pyyaml>=6.0",
+]
+
+[project.urls]
+Homepage = "https://prot10.github.io/boldflow/"
+Repository = "https://github.com/Prot10/boldflow"
+Paper = "https://openreview.net/forum?id=JdSRS0BDoS"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["boldflow"]
