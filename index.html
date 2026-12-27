@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0d10">
+<title>BOLDFlow: predicting fMRI brain networks from EEG</title>
+<meta name="description" content="BOLDFlow samples fMRI activity from scalp EEG with conditional flow matching, and keeps the links between brain regions. Accepted at ICLR 2027.">
+<meta property="og:title" content="BOLDFlow: predicting fMRI brain networks from EEG">
+<meta property="og:description" content="Predicting fMRI brain networks from EEG with conditional flow matching. Accepted at ICLR 2027.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BOLDFlow">
+<meta property="og:url" content="https://prot10.github.io/boldflow/">
+<meta property="og:image" content="https://prot10.github.io/boldflow/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="EEG traces run into a brain drawn in dots, with the words BOLDFlow, accepted at ICLR 2027.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://prot10.github.io/boldflow/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0d10'/%3E%3Cpath d='M4 18c4-12 8 8 12-2s8 6 12-4' fill='none' stroke='%233ee8a0' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/katex.min.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/film.css">
+</head>
+<body>
+<a class="skip" href="#task">Skip to content</a>
+<header class="hero">
+  <canvas class="traces" aria-hidden="true"></canvas><canvas class="brain" aria-hidden="true"></canvas>
+  <nav class="top" aria-label="Page"><a href="#task">Task</a><a href="#method">Method</a><a href="#results">Results</a></nav>
+  <div class="name"><p class="venue" id="venue"></p><h1>BOLDFlow</h1><p>Predicting fMRI brain networks from EEG</p><div class="btns" id="links"></div></div>
+  <button type="button" class="reel" data-film aria-label="Watch the film, 1 minute 59 seconds"><video muted loop playsinline preload="none" poster="film/preview.jpg" aria-hidden="true" tabindex="-1" data-src="film/preview.mp4"></video><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg>Watch the film<small>1:59</small></span></button>
+</header>
+
+<main>
+<section class="paper" aria-label="Paper">
+  <h2>Network-level recovery of fMRI connectivity from EEG via conditional flow matching</h2>
+  <div><p class="authors"><span>Andrea Protani<sup>1,2</sup></span> <span>Riccardo Taiello<sup>1</sup></span> <span>Paolo Cacace<sup>1,3</sup></span> <span>Marc Molina Van Den Bosch<sup>1,2</sup></span> <span>Miguel A. Gonzalez Ballester<sup>2,4</sup></span> <span>Luigi Serio<sup>1</sup></span></p>
+  <p class="affil"><span><sup>1</sup>CERN, Geneva</span> <span><sup>2</sup>Universitat Pompeu Fabra, Barcelona</span> <span><sup>3</sup>Sapienza University of Rome</span> <span><sup>4</sup>ICREA, Barcelona</span></p></div>
+</section>
+
+<section id="task" class="tall task" style="--n:2.7" aria-label="The task"><div class="stage"><p class="note">Illustrative signals and links.</p>
+  <canvas class="back" aria-hidden="true"></canvas><canvas class="brain" aria-hidden="true"></canvas><canvas class="front" role="img" aria-label="Two regions of a cortex light up together and a link forms between them; then links join every pair. The scanner leaves and electrodes take its place."></canvas>
+  <div class="text">
+    <div class="st"><h2>Brain regions work in networks.</h2><p>When two regions rise and fall together in fMRI, they are functionally connected.</p><p class="eq" data-tex="F_{ij}=\mathrm{corr}(\textcolor{#e8956a}{\mathbf y_i},\,\textcolor{#f5d6bd}{\mathbf y_j})"></p></div>
+    <div class="st"><h2>Compare every pair and you have the network.</h2><p>It changes with the person, with sleep and with disease. Measuring it takes an fMRI scanner.</p></div>
+    <div class="st"><h2>EEG only needs electrodes on the scalp.</h2><p>It is cheap, portable and fast. Can it give us the same network?</p></div>
+  </div>
+</div></section>
+
+<section id="why" class="tall why" style="--n:4.1" aria-label="Why averaging loses the network"><div class="stage">
+  <canvas role="img" aria-label="One EEG on top, and below it several fMRI scans it allows, one per row. In every row the two simulated regions move together; in their average they do not."></canvas>
+  <div class="text">
+    <div class="st"><div><h2>One EEG fits many fMRI scans.</h2><p>EEG does not fully determine fMRI. Each 32‑second window of EEG, <span data-tex="\mathbf x,"></span> allows a whole range of fMRI values <span data-tex="\mathbf y"></span>. In every possible scan, linked regions move together.</p></div><div><p class="eq" data-tex="\mathbf y\sim p(\mathbf y\mid\mathbf x)"></p></div></div>
+    <div class="st"><div><h2>The best single guess is their average.</h2><p>A standard model gives one answer, and training penalises its squared distance from the truth. The smallest error is in the middle.</p></div><div><p class="eq" data-tex="f^\star=\arg\min_f\,\mathbb E\,\lVert\mathbf y-f(\mathbf x)\rVert^2=\mathbb E[\mathbf y\mid\mathbf x]"></p><label>Move the guess<input id="guess" type="range" min="-2" max="2" step="0.01"></label></div></div>
+    <div class="st"><div><h2>The average loses part of the links.</h2><p>A link means two regions vary together. That shared variation has two parts, and the average keeps only one.</p></div><div><p class="eq" data-tex="\mathrm{Cov}(\mathbf y)=\textcolor{#e8956a}{\underbrace{\mathbb E[\mathrm{Cov}(\mathbf y\mid\mathbf x)]}_{\text{lost}}}+\textcolor{#3ee8a0}{\underbrace{\mathrm{Cov}(\mathbb E[\mathbf y\mid\mathbf x])}_{\text{kept}}}"></p><p class="read"><b class="w">Lost</b> how regions vary together when the EEG window is the same.<br><b class="c">Kept</b> how their average changes from one window to the next.</p><label><span class="mval"></span><input class="many" type="range" min="0" max="7" step="1" aria-label="Trajectories averaged"></label></div></div>
+    <div class="st"><div><h2>BOLDFlow draws one trajectory instead.</h2><p>It learns the whole range, then draws one complete predicted scan: a trajectory. Averaging <span data-tex="M"></span> trajectories divides the first part by <span data-tex="M"></span>. With one, it is not averaged away.</p></div><div><p class="eq" data-tex="\mathrm{Cov}(\bar{\mathbf y}_M)=\textcolor{#e8956a}{\tfrac1M\,\mathbb E[\mathrm{Cov}(\hat{\mathbf y}\mid\mathbf x)]}+\textcolor{#3ee8a0}{\mathrm{Cov}(\mathbb E[\hat{\mathbf y}\mid\mathbf x])}"></p><label><span class="mval"></span>, <span class="frac"></span> of the first part<input class="many" type="range" min="0" max="7" step="1" aria-label="Trajectories averaged"></label></div></div>
+  </div>
+  <p class="note">Simulated two-region example, chosen to make the effect visible. The measured effect comes after the method.</p>
+</div></section>
+
+<section id="method" class="tall method" style="--n:5.5" aria-label="The method"><div class="stage">
+  <canvas role="img" aria-label="The method as one drawing: EEG is read by two encoders, becomes a cloud of starting points, the cloud flows into linked fMRI values, and overlapping blocks rebuild the scan and its network."></canvas>
+  <div class="text">
+    <div class="st"><div><h2>Read the EEG</h2><p>Two encoders read the same 32 seconds. REVE, pretrained on over 60,000 hours of EEG, follows the signal across time and electrodes. The other reads its frequencies at four scales.</p></div><p class="eq" data-tex="\mathbf c=\mathrm{Enc}(\mathbf x)"></p></div>
+    <div class="st"><div><h2>Start from an informed guess</h2><p>From the EEG, the model predicts a mean and a spread for every region. A random point of this cloud is the starting point. Given the EEG, the regions are still drawn independently.</p></div><p class="eq" data-tex="\mathbf z_0\sim\mathcal N\big(\boldsymbol\mu_\phi(\mathbf c),\ \mathrm{diag}\,\boldsymbol\sigma_\phi^2(\mathbf c)\big)"></p></div>
+    <div class="st"><div><h2>Let the regions shape each other</h2><p>This is conditional flow matching. A learned velocity field moves each starting point to fMRI values in 50 small steps. All regions move together, and their dependence forms along the way.</p></div><p class="eq" data-tex="\frac{d\mathbf z_\tau}{d\tau}=\mathbf v_\theta(\mathbf z_\tau,\tau\mid\mathbf c)"></p></div>
+    <div class="st"><div><h2>How it learns that field</h2><p>In training, the true fMRI is known. The model learns the straight path from the starting point <span data-tex="\mathbf z_0"></span> to the measured values <span data-tex="\mathbf y"></span>, at every point <span data-tex="\mathbf z_\tau"></span> along it. A second loss, <span data-tex="\mathcal L_{\mathrm{prior}}"></span>, keeps the starting point close to the data.</p></div><p class="eq" data-tex="\mathcal L=\mathbb E\,\lVert\mathbf v_\theta(\mathbf z_\tau,\tau\mid\mathbf c)-(\mathbf y-\mathbf z_0)\rVert^2+\lambda\,\mathcal L_{\mathrm{prior}}"></p></div>
+    <div class="st"><div><h2>Rebuild the scan</h2><p>Each result is a block of four fMRI volumes. The window slides by one, and neighbouring blocks are averaged inside this one trajectory. Whole trajectories are never averaged before computing the network.</p></div><p class="eq" data-tex="\hat{\mathbf y}_t=\tfrac1{K_t}\textstyle\sum_k\hat{\mathbf y}_t^{(k)},\quad\hat F_{ij}=\mathrm{corr}(\hat{\mathbf y}_i,\hat{\mathbf y}_j)"></p></div>
+    <div class="st"><div><h2>From EEG to network</h2><p>The same path, end to end: 96.4 million parameters, about 2.5 hours of training on one GPU.</p></div></div>
+  </div>
+  <p class="note">Illustration with simulated signals. The flow is computed live.</p>
+</div></section>
+
+<section class="proof" aria-labelledby="proof-h">
+  <div><h2 id="proof-h">Average the trajectories and the network fades.</h2><p>Same trained model, same EEG. Only the number of averaged trajectories changes.</p>
+  <p class="big"><output id="pv">0.584</output></p><p class="cap">network similarity, <b id="pm">one trajectory</b>: the correlation between predicted and measured links. 1 is identical, 0 is unrelated.</p>
+  <input id="pr" type="range" min="0" max="5" step="1" value="0" aria-label="Trajectories averaged"></div>
+  <canvas role="img" aria-label="From 1 to 200 averaged trajectories, network similarity falls from 0.584 to 0.471 while the similarity of single signals rises from 0.326 to 0.338."></canvas>
+</section>
+
+<div id="results"></div>
+<section class="res rings" aria-labelledby="r1">
+  <div class="q"><h2 id="r1">It recovers 70 of the 100 strongest links.</h2><p>NeuroBOLT, the baseline, recovers 38. The grey links are the measured ones each model misses.</p></div>
+  <canvas role="img" aria-label="Three rings of brain regions. Measured: 100 links. BOLDFlow finds 70. NeuroBOLT finds 38."></canvas>
+  <div class="nets" id="nets" role="group" aria-label="Highlight a network"></div>
+  <p class="fine">Group average of 29 held-out scans. Below each network, its similarity to the measured one. NeuroBOLT is our joint-output adaptation.</p>
+</section>
+
+<section class="res two" aria-labelledby="r2">
+  <div class="q"><h2 id="r2">It works at rest and in sleep.</h2><p>Same configuration, trained separately on each dataset and tested on people left out of training.</p></div>
+  <div id="sets"></div>
+  <p class="fine">Network similarity, called FC correlation in the paper. Mean of 15 runs: five groups of people, three seeds.</p>
+</section>
+
+<section class="res grain" aria-labelledby="r3">
+  <canvas class="brain" aria-hidden="true"></canvas>
+  <div class="q"><h2 id="r3">It leads at 64, 256 and 512 regions.</h2><p>The same electrodes, with the brain split into more and more regions. At each scale it has the highest network similarity of the compared methods.</p>
+    <div class="seg" role="group" aria-label="Number of regions"><button type="button" aria-pressed="true">64</button><button type="button" aria-pressed="false">256</button><button type="button" aria-pressed="false">512</button></div>
+    <p class="big"><output id="gv">0.584</output></p><p class="cap">network similarity of BOLDFlow, against <b id="gn">0.428</b> for NeuroBOLT</p></div>
+  <p class="fine">The regions drawn here are illustrative. The paper uses the components of the DiFuMo atlas.</p>
+</section>
+
+<section class="facts" aria-label="More results">
+  <div class="fact"><p><span class="lead"><b>84%</b> of people</span> recognised across two halves of a scan, from the predicted network alone.</p><svg data-f="0"></svg><p class="fine">The scan session and the trained model can leave their own signature, and that may contribute.</p></div>
+  <div class="fact"><p><span class="lead"><b>6</b> electrodes</span> instead of 26 still reach 0.463 network similarity. NeuroBOLT reaches 0.428 with all 26.</p><svg data-f="1"></svg></div>
+</section>
+
+<section class="nums" aria-labelledby="nums-h"><h2 id="nums-h">All numbers</h2><div class="scroll"><table id="main"></table></div><p class="fine">Mean ± standard deviation, as in Table 1 of the paper, where the protocols are described. Hybrid: NeuroBOLT encoder with the BOLDFlow decoder. NeuroBOLT (joint) is our joint-output adaptation; NeuroBOLT†: one model per region. UnEBOLT: trained with the authors’ code. Both datasets are small, 22 and 33 healthy adults; BOLDFlow predicts fMRI networks and does not replace a scan.</p></section>
+
+<section id="cite" class="cite"><h2>Cite</h2><pre id="bib"></pre><button type="button" class="btn" data-copy>Copy BibTeX</button></section>
+</main>
+<footer><p>Andrea Protani, <a href="mailto:andrea.protani@cern.ch">andrea.protani@cern.ch</a></p><a class="made" href="https://kosmico.ai" target="_blank" rel="noopener">Made in <img src="kosmico.png" width="20" height="20" alt="" loading="lazy"><b>Kosmico</b></a></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="config.js"></script><script src="js/katex.min.js"></script><script type="module" src="js/main.js"></script>
+</body>
+</html>
