@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper."
+type: software
+title: "BOLDFlow"
+authors:
+  - family-names: "Protani"
+    given-names: "Andrea"
+  - family-names: "Taiello"
+    given-names: "Riccardo"
+  - family-names: "Cacace"
+    given-names: "Paolo"
+  - family-names: "Molina Van Den Bosch"
+    given-names: "Marc"
+  - family-names: "Gonzalez Ballester"
+    given-names: "Miguel A."
+  - family-names: "Serio"
+    given-names: "Luigi"
+repository-code: "https://github.com/Prot10/boldflow"
+url: "https://prot10.github.io/boldflow/"
+license: MIT
+preferred-citation:
+  type: conference-paper
+  title: "BOLDFlow: Network-Level Recovery of fMRI Connectivity from EEG via Conditional Flow Matching"
+  authors:
+    - family-names: "Protani"
+      given-names: "Andrea"
+    - family-names: "Taiello"
+      given-names: "Riccardo"
+    - family-names: "Cacace"
+      given-names: "Paolo"
+    - family-names: "Molina Van Den Bosch"
+      given-names: "Marc"
+    - family-names: "Gonzalez Ballester"
+      given-names: "Miguel A."
+    - family-names: "Serio"
+      given-names: "Luigi"
+  collection-title: "International Conference on Learning Representations"
+  year: 2027
+  url: "https://openreview.net/forum?id=JdSRS0BDoS"
