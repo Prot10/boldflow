@@ -5,7 +5,7 @@ window.PAGE = {
   // The page of the film: what the share buttons of the player send.
   film: 'https://prot10.github.io/boldflow/film/',
   // An empty link shows its button as "soon".
-  links: { OpenReview: 'https://openreview.net/forum?id=JdSRS0BDoS', GitHub: 'https://github.com/Prot10/boldflow', arXiv: '' },
+  links: { OpenReview: 'https://openreview.net/forum?id=JdSRS0BDoS', GitHub: 'https://github.com/Prot10/boldflow', arXiv: 'https://arxiv.org/abs/2612.43488' },
   // Icons after an author's name: a globe for `web`, the LinkedIn mark for `linkedin`. An empty value shows no icon.
   people: {
     'Andrea Protani': { web: 'https://andreaprotani.com', linkedin: 'https://www.linkedin.com/in/andrea-protani/' },
